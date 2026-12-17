@@ -279,12 +279,18 @@
       const id = permalinkId(article) || (react && react.id);
       if (!id) { if (existing) existing.remove(); continue; }
       // X still shows this post's views itself (e.g. on its own page): stay out of the way.
-      // The newer layout draws it as a bar-chart button in the action bar.
-      // X never shows a quoted post's views, so any analytics link of its own means it shows this post's.
-      const native = [...[...article.querySelectorAll('a[href*="/analytics"]')].filter((a) => /\/status\/\d+\/analytics\/?$/.test(a.pathname)),
-        ...bar.querySelectorAll('use[href="#icon-bar-chart"]')]
-        .some((x) => !x.closest("[" + MARK + "]"));
-      if (native) { if (existing) existing.remove(); continue; }
+      // On your own posts X may still render an icon-only analytics button without a count.
+      const nativeEls = [
+        ...[...article.querySelectorAll('a[href*="/analytics"]')].filter((a) => /\/status\/\d+\/analytics\/?$/.test(a.pathname)),
+        ...bar.querySelectorAll('use[href="#icon-bar-chart"]')
+      ].filter((x) => !x.closest("[" + MARK + "]"));
+      const hasDigits = (x) => /\d/.test((x.closest("a, button, [role=button]") || x).textContent || "");
+      if (nativeEls.some(hasDigits)) {
+        for (const x of nativeEls) { const s = slotOf(bar, x); if (s && hasDigits(x)) s.style.display = ""; }
+        if (existing) existing.remove();
+        continue;
+      }
+      for (const x of nativeEls) { const s = slotOf(bar, x); if (s) s.style.display = "none"; }
 
       // Live API counts first; the React count only when the API gave none.
       let n = views.get(id);
