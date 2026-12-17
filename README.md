@@ -11,9 +11,13 @@ In December 2026, X started hiding the view count under posts in the feed and se
 
 ## Install
 
+**Chrome, Edge, Brave, Arc:** [install from the Chrome Web Store](https://chromewebstore.google.com/detail/x-view-counts-back/dpfnnhkhdjbddhahagpapbnfaggfmghj), then reload x.com.
+
+**Other browsers, or from source:**
+
 1. [Download this repo as a ZIP](https://github.com/SamuelZ12/x-view-counts-back/archive/refs/heads/main.zip) and unzip it.
 2. Load the `extension` folder as an unpacked extension:
-   - **Chrome, Edge, Brave, Arc:** open `chrome://extensions`, turn on Developer mode, click **Load unpacked**, pick the `extension` folder.
+   - **Chromium browsers:** open `chrome://extensions`, turn on Developer mode, click **Load unpacked**, pick the `extension` folder.
    - **[Search](https://officecommun.com/search) browser:** Settings › Extensions › Load an unpacked extension › **Choose…**, pick the `extension` folder.
 3. Reload x.com.
 
