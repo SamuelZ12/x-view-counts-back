@@ -94,10 +94,22 @@
   };
 
   // The post's own id: its timestamp links to its permalink (the original, for a repost).
+  // A quoted post's links sit inside its card (a role="link" box, or a link holding an avatar).
+  const inQuote = (article, a) => {
+    const card = a.parentElement && a.parentElement.closest('[role="link"]');
+    return (card && article.contains(card)) || !!a.querySelector('img[src*="profile_images"]');
+  };
   const permalinkId = (article) => {
-    // Chromium's build wraps it in <time>; the WebKit build doesn't, so fall back to the first bare permalink.
-    const timed = article.querySelector("a time")?.closest("a");
-    const links = timed ? [timed] : [...article.querySelectorAll('a[href*="/status/"]')];
+    // Skip our own link, quoted posts and links in the post's text.
+    const all = [...article.querySelectorAll('a[href*="/status/"]')]
+      .filter((a) => !a.closest("[" + MARK + "]") && !a.closest('[data-testid="tweetText"]') && !inQuote(article, a));
+    // Chromium's build wraps the timestamp in <time>.
+    const timed = all.find((a) => a.querySelector("time"));
+    // The WebKit build doesn't. On a post's own page its timestamp comes after the quoted post,
+    // so prefer the page's post when this article links to it, then the first bare permalink.
+    const page = !timed && location.pathname.match(/\/status\/(\d+)/);
+    if (page && all.some((a) => new RegExp("/status/" + page[1] + "(?:[/?#]|$)").test(a.getAttribute("href") || ""))) return page[1];
+    const links = timed ? [timed] : all;
     for (const a of links) {
       const m = (a.getAttribute("href") || "").match(/\/status\/(\d+)\/?(?:[?#].*)?$/);
       if (m) return m[1];
@@ -268,7 +280,9 @@
       if (!id) { if (existing) existing.remove(); continue; }
       // X still shows this post's views itself (e.g. on its own page): stay out of the way.
       // The newer layout draws it as a bar-chart button in the action bar.
-      const native = [...article.querySelectorAll('a[href*="/status/' + id + '/analytics"]'), ...bar.querySelectorAll('use[href="#icon-bar-chart"]')]
+      // X never shows a quoted post's views, so any analytics link of its own means it shows this post's.
+      const native = [...[...article.querySelectorAll('a[href*="/analytics"]')].filter((a) => /\/status\/\d+\/analytics\/?$/.test(a.pathname)),
+        ...bar.querySelectorAll('use[href="#icon-bar-chart"]')]
         .some((x) => !x.closest("[" + MARK + "]"));
       if (native) { if (existing) existing.remove(); continue; }
 
