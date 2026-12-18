@@ -1,13 +1,43 @@
 {
   "manifest_version": 3,
   "name": "X View Counts Back",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Puts the view count back under every post on x.com.",
-  "icons": { "128": "icon128.png" },
+  "icons": {
+    "128": "icon128.png"
+  },
   "content_scripts": [
-    { "matches": ["https://x.com/*", "https://twitter.com/*"], "js": ["loader.js"], "run_at": "document_start" }
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "page.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "loader.js"
+      ],
+      "run_at": "document_start"
+    }
   ],
   "web_accessible_resources": [
-    { "resources": ["page.js"], "matches": ["https://x.com/*", "https://twitter.com/*"] }
+    {
+      "resources": [
+        "page.js"
+      ],
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ]
+    }
   ]
 }
